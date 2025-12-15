@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Business Heat Map</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        /* Header */
+        .header {
+            background: #1a1a1a;
+            color: white;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .back-link {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            background: #4285f4;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            background: #357ae8;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .admin-header {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .admin-header h2 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .admin-header p {
+            color: #666;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 30px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: 700;
+            color: #4285f4;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Content Sections */
+        .content-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .content-section h3 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        /* Users Table */
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .users-table thead {
+            background: #f8f9fa;
+        }
+
+        .users-table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #555;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .users-table td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #e0e0e0;
+            color: #333;
+        }
+
+        .users-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .users-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-admin {
+            background: #dc3545;
+            color: white;
+        }
+
+        .badge-user {
+            background: #28a745;
+            color: white;
+        }
+
+        /* Demographics List */
+        .demographics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .demographic-card {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .demographic-card h4 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .demographic-info {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .demographic-info p {
+            margin: 4px 0;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>Admin Panel</h1>
+        <a href="{{ url_for('main.map_view') }}" class="back-link">Back to Map</a>
+    </div>
+
+    <!-- Container -->
+    <div class="container">
+        <!-- Welcome Header -->
+        <div class="admin-header">
+            <h2>Welcome, Administrator</h2>
+            <p>Manage your Business Heat Map application</p>
+        </div>
+
+        <!-- Statistics Grid -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-number" id="stat-users">-</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-locations">-</div>
+                <div class="stat-label">Business Locations</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-demographics">-</div>
+                <div class="stat-label">ZIP Codes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-addresses">-</div>
+                <div class="stat-label">Saved Addresses</div>
+            </div>
+        </div>
+
+        <!-- Users Section -->
+        <div class="content-section">
+            <h3>Registered Users</h3>
+            <div id="usersTable" class="loading">Loading users...</div>
+        </div>
+
+        <!-- Demographics Section -->
+        <div class="content-section">
+            <h3>Available Demographics</h3>
+            <div id="demographicsGrid" class="loading">Loading demographics...</div>
+        </div>
+    </div>
+
+    <script>
+        // Load admin statistics
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/admin/stats');
+                const data = await response.json();
+                
+                document.getElementById('stat-users').textContent = data.users || 0;
+                document.getElementById('stat-locations').textContent = data.locations || 0;
+                document.getElementById('stat-demographics').textContent = data.demographics || 0;
+                document.getElementById('stat-addresses').textContent = data.saved_addresses || 0;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Load users
+        async function loadUsers() {
+            try {
+                const response = await fetch('/api/admin/users');
+                const data = await response.json();
+                
+                const usersTable = document.getElementById('usersTable');
+                
+                if (data.users && data.users.length > 0) {
+                    usersTable.className = '';
+                    usersTable.innerHTML = `
+                        <table class="users-table">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Role</th>
+                                    <th>Created</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.users.map(user => `
+                                    <tr>
+                                        <td><strong>${user.username}</strong></td>
+                                        <td>${user.email || 'N/A'}</td>
+                                        <td>${user.phone || 'N/A'}</td>
+                                        <td>
+                                            <span class="badge ${user.is_admin ? 'badge-admin' : 'badge-user'}">
+                                                ${user.is_admin ? 'Admin' : 'User'}
+                                            </span>
+                                        </td>
+                                        <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                } else {
+                    usersTable.className = 'empty-state';
+                    usersTable.innerHTML = '<p>No users found.</p>';
+                }
+            } catch (error) {
+                console.error('Error loading users:', error);
+                const usersTable = document.getElementById('usersTable');
+                usersTable.className = 'empty-state';
+                usersTable.innerHTML = '<p>Error loading users.</p>';
+            }
+        }
+
+        // Load demographics
+        async function loadDemographics() {
+            try {
+                const response = await fetch('/api/demographics');
+                const data = await response.json();
+                
+                const demographicsGrid = document.getElementById('demographicsGrid');
+                
+                if (data && data.length > 0) {
+                    demographicsGrid.className = 'demographics-grid';
+                    demographicsGrid.innerHTML = data.map(demo => `
+                        <div class="demographic-card">
+                            <h4>${demo.city}, ${demo.state}</h4>
+                            <div class="demographic-info">
+                                <p><strong>ZIP Code:</strong> ${demo.zip_code}</p>
+                                <p><strong>Population:</strong> ${demo.population?.toLocaleString() || 'N/A'}</p>
+                                <p><strong>Median Income:</strong> $${demo.median_income?.toLocaleString() || 'N/A'}</p>
+                                <p><strong>Median Age:</strong> ${demo.median_age || 'N/A'}</p>
+                                <p><strong>Households:</strong> ${demo.households?.toLocaleString() || 'N/A'}</p>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    demographicsGrid.className = 'empty-state';
+                    demographicsGrid.innerHTML = '<p>No demographics data found.</p>';
+                }
+            } catch (error) {
+                console.error('Error loading demographics:', error);
+                const demographicsGrid = document.getElementById('demographicsGrid');
+                demographicsGrid.className = 'empty-state';
+                demographicsGrid.innerHTML = '<p>Error loading demographics.</p>';
+            }
+        }
+
+        // Load all data on page load
+        window.addEventListener('load', function() {
+            loadStats();
+            loadUsers();
+            loadDemographics();
+        });
+    </script>
+</body>
+</html>

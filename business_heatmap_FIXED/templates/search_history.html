@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search History - Business Heat Map</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        /* Header */
+        .header {
+            background: #1a1a1a;
+            color: white;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .back-link {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            background: #4285f4;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            background: #357ae8;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .history-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 40px;
+        }
+
+        .history-card h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .history-card p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        /* Search History List */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            transition: box-shadow 0.3s;
+        }
+
+        .history-item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .history-date {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .history-zip {
+            font-size: 16px;
+            font-weight: 600;
+            color: #4285f4;
+        }
+
+        .history-filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .filter-tag {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .filter-tag strong {
+            color: #333;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            color: #999;
+            margin-bottom: 20px;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #4285f4;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: #357ae8;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>Search History</h1>
+        <a href="{{ url_for('main.map_view') }}" class="back-link">Back to Map</a>
+    </div>
+
+    <!-- Container -->
+    <div class="container">
+        <div class="history-card">
+            <h2>Your Recent Searches</h2>
+            <p>View your past heat map searches</p>
+
+            <div id="historyList" class="loading">Loading your search history...</div>
+        </div>
+    </div>
+
+    <script>
+        // Load search history from API
+        async function loadSearchHistory() {
+            try {
+                const response = await fetch('/api/search-history');
+                const data = await response.json();
+                
+                const historyList = document.getElementById('historyList');
+                
+                if (data.searches && data.searches.length > 0) {
+                    historyList.className = 'history-list';
+                    historyList.innerHTML = data.searches.map(search => {
+                        const date = new Date(search.search_date).toLocaleString();
+                        const filters = search.filters || {};
+                        
+                        return `
+                            <div class="history-item">
+                                <div class="history-header">
+                                    <div class="history-date">${date}</div>
+                                    ${search.zip_code ? `<div class="history-zip">ZIP: ${search.zip_code}</div>` : ''}
+                                </div>
+                                <div class="history-filters">
+                                    ${filters.min_income ? `<div class="filter-tag"><strong>Min Income:</strong> $${filters.min_income.toLocaleString()}</div>` : ''}
+                                    ${filters.max_income ? `<div class="filter-tag"><strong>Max Income:</strong> $${filters.max_income.toLocaleString()}</div>` : ''}
+                                    ${filters.min_population ? `<div class="filter-tag"><strong>Min Population:</strong> ${filters.min_population.toLocaleString()}</div>` : ''}
+                                    ${filters.max_population ? `<div class="filter-tag"><strong>Max Population:</strong> ${filters.max_population.toLocaleString()}</div>` : ''}
+                                    ${filters.criteria ? `<div class="filter-tag"><strong>Heat Map:</strong> ${filters.criteria}</div>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    // Empty state
+                    historyList.className = 'empty-state';
+                    historyList.innerHTML = `
+                        <h3>No Search History Yet</h3>
+                        <p>Your search history will appear here once you start using the heat map.</p>
+                        <a href="{{ url_for('main.map_view') }}" class="btn-primary">Start Searching</a>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading search history:', error);
+                const historyList = document.getElementById('historyList');
+                historyList.className = 'empty-state';
+                historyList.innerHTML = `
+                    <h3>Error Loading History</h3>
+                    <p>There was a problem loading your search history. Please try again later.</p>
+                `;
+            }
+        }
+
+        // Load on page load
+        window.addEventListener('load', loadSearchHistory);
+    </script>
+</body>
+</html>
