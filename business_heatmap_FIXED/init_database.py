@@ -1,8 +1,3 @@
-#!/usr/bin/env python3
-"""
-Initialize the database with tables and sample data
-"""
-
 import sys
 import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
