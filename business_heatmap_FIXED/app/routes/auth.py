@@ -22,7 +22,7 @@ def login():
             # Store user info in session
             session['username'] = user.username
             session['is_admin'] = user.is_admin
-            session['profile_picture'] = user.profile_picture
+            # session['profile_picture'] = user.profile_picture
             flash('Login successful!', 'success')
             return redirect(url_for('main.map_view'))
         else:
@@ -76,7 +76,7 @@ def register():
         # Create new user
         user = User(username=username, email=email)
         user.set_password(password)
-        
+    
         db.session.add(user)
         db.session.commit()
         
